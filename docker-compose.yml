@@ -1,0 +1,18 @@
+services:
+  mcp-ocr-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OCR_HOST=0.0.0.0
+      - OCR_PORT=8000
+      - OCR_API_KEY=your-secure-api-key-here
+      - OCR_MAX_CONCURRENT=1
+      - OCR_INTRA_OP_THREADS=2
+    restart: unless-stopped
+    # Use standard logging drivers or forward to Splunk/Datadog easily
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
