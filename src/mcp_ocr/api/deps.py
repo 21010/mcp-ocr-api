@@ -1,4 +1,4 @@
-from fastapi import Depends, Security, HTTPException
+from fastapi import Security, HTTPException
 from fastapi.security import APIKeyHeader
 from ..services.base import BaseOCRService
 from ..services.rapid import RapidOCRService

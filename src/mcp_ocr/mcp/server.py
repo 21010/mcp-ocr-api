@@ -47,7 +47,16 @@ def create_mcp_server() -> FastMCP:
             file_path: The absolute path to the local image/PDF file on the filesystem.
         """
         MAX_FILE_SIZE = settings.max_file_size
-        ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".tiff", ".tif", ".bmp", ".webp", ".pdf"}
+        ALLOWED_EXTENSIONS = {
+            ".png",
+            ".jpg",
+            ".jpeg",
+            ".tiff",
+            ".tif",
+            ".bmp",
+            ".webp",
+            ".pdf",
+        }
 
         try:
             path = Path(file_path)

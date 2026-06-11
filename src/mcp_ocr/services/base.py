@@ -5,12 +5,12 @@ class BaseOCRService(ABC):
     """Abstract base class for OCR services."""
 
     @abstractmethod
-    async def extract_text(self, image_data: bytes) -> str:
+    async def extract_text(self, file_data: bytes) -> str:
         """
-        Extract text from image bytes asynchronously.
+        Extract text from file bytes asynchronously.
 
         Args:
-            image_data: Raw bytes of the image file.
+            file_data: Raw bytes of the file.
 
         Returns:
             Extracted text as a string.

@@ -19,7 +19,9 @@ async def health_check():
     return HealthResponse(status="ok")
 
 
-@router.post("/api/v1/ocr", response_model=OCRResponse, dependencies=[Depends(verify_api_key)])
+@router.post(
+    "/api/v1/ocr", response_model=OCRResponse, dependencies=[Depends(verify_api_key)]
+)
 async def perform_ocr(
     file: UploadFile = File(...), service: BaseOCRService = Depends(get_ocr_service)
 ):
@@ -49,13 +51,30 @@ async def perform_ocr(
 
     try:
         start_time = time.time()
-        logger.info("Received OCR upload", extra={"extra_info": {"filename": file.filename, "content_type": file.content_type, "size_bytes": len(file_bytes)}})
-        
+        logger.info(
+            "Received OCR upload",
+            extra={
+                "extra_info": {
+                    "filename": file.filename,
+                    "content_type": file.content_type,
+                    "size_bytes": len(file_bytes),
+                }
+            },
+        )
+
         text = await service.extract_text(file_bytes)
-        
+
         elapsed = time.time() - start_time
-        logger.info("OCR completed successfully", extra={"extra_info": {"elapsed_ms": round(elapsed * 1000, 2), "text_length": len(text)}})
-        
+        logger.info(
+            "OCR completed successfully",
+            extra={
+                "extra_info": {
+                    "elapsed_ms": round(elapsed * 1000, 2),
+                    "text_length": len(text),
+                }
+            },
+        )
+
         return OCRResponse(text=text)
     except Exception as e:
         logger.error(f"OCR processing failed: {e}")

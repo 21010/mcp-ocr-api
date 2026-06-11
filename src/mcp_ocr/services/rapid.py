@@ -49,10 +49,10 @@ class RapidOCRService(BaseOCRService):
                 # Scale=2 for reasonable OCR resolution on edge (approx 144 DPI)
                 bitmap = page.render(scale=2)
                 pil_image = bitmap.to_pil()
-                
+
                 img_byte_arr = io.BytesIO()
                 pil_image.save(img_byte_arr, format="PNG")
-                
+
                 page_text = self._process_image(img_byte_arr.getvalue())
                 texts.append(f"--- Page {i + 1} ---\n{page_text}")
             return "\n\n".join(texts)
@@ -65,17 +65,17 @@ class RapidOCRService(BaseOCRService):
         try:
             image = Image.open(io.BytesIO(tiff_data))
             texts = []
-            
+
             for i, page in enumerate(ImageSequence.Iterator(image)):
                 img_byte_arr = io.BytesIO()
                 # RapidOCR expects standard formats, ensure conversion to RGB
                 if page.mode != "RGB":
                     page = page.convert("RGB")
                 page.save(img_byte_arr, format="PNG")
-                
+
                 page_text = self._process_image(img_byte_arr.getvalue())
                 texts.append(f"--- Page {i + 1} ---\n{page_text}")
-                
+
             return "\n\n".join(texts)
         except Exception as e:
             logger.error(f"Error processing TIFF: {e}")
@@ -85,11 +85,11 @@ class RapidOCRService(BaseOCRService):
         """Process a PDF, multi-page TIFF, or standard Image based on magic numbers."""
         if file_data.startswith(b"%PDF-"):
             return self._process_pdf(file_data)
-            
+
         # TIFF magic numbers: little-endian (II*\\x00) or big-endian (MM\\x00*)
         if file_data.startswith(b"II*\x00") or file_data.startswith(b"MM\x00*"):
             return self._process_tiff(file_data)
-            
+
         return self._process_image(file_data)
 
     async def extract_text(self, file_data: bytes) -> str:

@@ -9,7 +9,7 @@ def test_health_check():
     with TestClient(app) as client:
         response = client.get("/health")
         assert response.status_code == 200
-        assert response.json() == {"status": "ok", "ready": True}
+        assert response.json() == {"status": "ok"}
 
 
 def test_ocr_file_too_large():

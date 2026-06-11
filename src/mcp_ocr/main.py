@@ -36,12 +36,7 @@ app.mount("/mcp", mcp_server.sse_app())
 def run_api():
     """Entry point for running the FastAPI server."""
     # Configurable host binding (0.0.0.0 exposes to local network)
-    uvicorn.run(
-        "mcp_ocr.main:app", 
-        host=settings.host, 
-        port=settings.port, 
-        reload=True
-    )  # nosec B104
+    uvicorn.run("mcp_ocr.main:app", host=settings.host, port=settings.port, reload=True)  # nosec B104
 
 
 def run_mcp():
