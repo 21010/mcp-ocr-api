@@ -12,5 +12,4 @@ venv/
 tests/
 .git/
 .gitignore
-README.md
 mcp-ocr.void
