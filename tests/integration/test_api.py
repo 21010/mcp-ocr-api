@@ -27,7 +27,6 @@ def test_ocr_success():
         files = {"file": ("test.png", get_tiny_png_bytes(), "image/png")}
         response = client.post("/api/v1/ocr", files=files)
         assert response.status_code == 200
-        # The OCR might return empty text for a 1x1 image, but should return a valid response structure
         data = response.json()
         assert "text" in data
         assert isinstance(data["text"], str)
