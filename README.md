@@ -1,10 +1,13 @@
 # MCP OCR Service
 
 [![Python Version](https://img.shields.io/badge/python-%3E%3D3.10-blue)](https://python.org)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.136+-009688.svg?logo=fastapi)](https://fastapi.tiangolo.com/)
 [![MCP](https://img.shields.io/badge/MCP-FastMCP-673ab7.svg)](https://modelcontextprotocol.io/)
 [![Linting: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/charliermarsh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![Security: Bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit)
+[![Azure Functions](https://img.shields.io/badge/Azure%20Functions-0062AD.svg?logo=azure-functions&logoColor=white)](https://azure.microsoft.com/en-us/products/functions/)
+[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF.svg?logo=github-actions&logoColor=white)](https://github.com/features/actions)
 
 A simple, robust, and highly optimized API and Model Context Protocol (MCP) server for Optical Character Recognition (OCR) on documents.
 
@@ -19,6 +22,7 @@ It is designed following SOLID and CUPID principles, keeping the architecture st
 - **Broad Format Support**: Seamlessly processes standard images (PNG, JPG), **multipage PDFs** (via `pypdfium2`), and **multipage TIFFs** (via `Pillow`).
 - **Fully Offline & CPU-Optimized**: Runs beautifully on edge devices with configurable thread counts and memory limits.
 - **Dual Interfaces**: Exposes both a standard REST API (FastAPI) and an MCP Server (FastMCP via SSE and stdio).
+- **Cloud Ready**: Natively wrapped for serverless deployment on **Azure Functions**.
 - **Secure & Configurable**: Features configurable CORS, host bindings, and strict file size limits to prevent edge OOMs.
 
 ---
@@ -78,6 +82,20 @@ A fully optimized `Dockerfile` and `docker-compose.yml` are provided.
 docker compose up --build -d
 ```
 *This will build the image and start the API on port 8000. You can configure the `OCR_API_KEY` in the `docker-compose.yml` file.*
+
+**4. Azure Functions Deployment**
+
+This project is configured to run on Azure Functions via the Python v2 programming model. You can run it locally using the Azure Functions Core Tools:
+
+```bash
+func start
+```
+
+Or deploy it directly to Azure:
+
+```bash
+func azure functionapp publish <YourFunctionAppName>
+```
 
 ---
 
@@ -162,3 +180,12 @@ uv run pyrefly check
 ```bash
 uv run bandit -c pyproject.toml -r src
 ```
+
+---
+
+## CI/CD (GitHub Actions)
+
+A fully automated CI/CD pipeline is provided in `.github/workflows/azure-functions-deploy.yml`. On every push to the `main` branch, the pipeline will:
+1. Setup Python and `uv`.
+2. Run code linting (`ruff`), security scans (`bandit`), and unit tests (`pytest`).
+3. Automatically export dependencies and deploy the application to your configured Azure Function App (using the `AZURE_FUNCTIONAPP_PUBLISH_PROFILE` repository secret).
