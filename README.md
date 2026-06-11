@@ -11,9 +11,23 @@
 
 A simple, robust, and highly optimized API and Model Context Protocol (MCP) server for Optical Character Recognition (OCR) on documents.
 
-## Purpose
+## Table of Contents
+- [Overview](#overview)
+- [Features](#features)
+- [Installation & Setup](#installation--setup)
+- [Configuration](#configuration)
+- [Deployment & Running](#deployment--running)
+- [Usage & Integrations](#usage--integrations)
+- [Project Structure](#project-structure)
+- [Development & Quality Assurance](#development--quality-assurance)
+- [Contributing](#contributing)
+- [License](#license)
 
-This project is built to provide fast, **fully offline** OCR capabilities specifically tailored for edge devices and non-GPU environments. It leverages `RapidOCR` with `ONNXRuntime` under the hood to ensure rapid processing without relying on heavy deep-learning frameworks like PyTorch or external cloud APIs. 
+---
+
+## Overview
+
+This project provides fast, **fully offline** OCR capabilities tailored for edge devices and non-GPU environments. It leverages `RapidOCR` and `ONNXRuntime` under the hood to ensure rapid processing without relying on heavy deep-learning frameworks like PyTorch or expensive cloud APIs. 
 
 It is designed following SOLID and CUPID principles, keeping the architecture stateless and easily integrable with Large Language Models (LLMs) via FastMCP.
 
@@ -27,138 +41,138 @@ It is designed following SOLID and CUPID principles, keeping the architecture st
 
 ---
 
+## Installation & Setup
+
+### Prerequisites
+- Python 3.10+
+- [uv](https://github.com/astral-sh/uv) (Extremely fast Python package manager)
+
+### Local Setup
+Clone the repository and sync the environment:
+```bash
+git clone https://github.com/21010/mcp-ocr-api.git
+cd mcp-ocr-api
+uv sync
+```
+
+---
+
 ## Configuration
 
-You can easily configure the server using environment variables (managed via `pydantic-settings`). Defaults are highly optimized for edge limits:
+Configure the server using environment variables (managed via `pydantic-settings`). Defaults are highly optimized for edge limits:
 
 | Variable | Default | Description |
 |---|---|---|
 | `OCR_HOST` | `0.0.0.0` | The network interface the API binds to. |
 | `OCR_PORT` | `8000` | The port for the FastAPI server. |
 | `OCR_CORS_ORIGINS`| `["*"]` | Allowed CORS origins for the web API. |
-| `OCR_API_KEY` | `None` | Optional API Key to secure the REST endpoint (passed via `X-API-Key` header). |
-| `OCR_MAX_FILE_SIZE` | `10485760` (10MB) | The maximum allowed upload file size. |
+| `OCR_API_KEY` | `None` | Optional API Key to secure the REST endpoint. |
+| `OCR_MAX_FILE_SIZE` | `10485760` (10MB) | Maximum allowed upload file size. |
 | `OCR_INTRA_OP_THREADS`| `2` | ONNX runtime intra-op threads. |
 | `OCR_INTER_OP_THREADS`| `1` | ONNX runtime inter-op threads. |
 | `OCR_MAX_CONCURRENT` | `1` | Max concurrent OCR jobs allowed. |
 
 ---
 
-## How to Use
+## Deployment & Running
 
-### Prerequisites
-- Python 3.10+
-- [uv](https://github.com/astral-sh/uv) (Extremely fast Python package manager)
-
-### Installation
-Clone the repository and sync the environment:
-```bash
-git clone <your-repo-url>
-cd mcp-ocr
-uv sync
-```
-
-### Running the Services
-
-You can run either the REST API or the MCP server using the provided scripts.
-
-**1. Run the REST API & MCP SSE Endpoint**
+### 1. Run the REST API & MCP SSE Endpoint
 ```bash
 uv run mcp-ocr-api
 ```
-*The API will start on `http://localhost:8000`. The interactive Swagger docs are at `http://localhost:8000/docs`. The MCP Inspector can be attached to `http://localhost:8000/mcp/sse`.*
+*The API starts on `http://localhost:8000`. Swagger docs at `/docs`.*
 
-**2. Run the MCP Server (stdio mode for local LLMs)**
+### 2. Run the MCP Server (stdio mode)
 ```bash
 uv run mcp-ocr-stdio
 ```
-*This starts the FastMCP server, allowing LLMs (like Claude Desktop) to connect directly via standard input/output without exposing a web port.*
+*Starts the FastMCP server, allowing LLMs to connect directly via standard input/output.*
 
-**3. Docker Deployment**
-
+### 3. Docker Deployment
 A fully optimized `Dockerfile` and `docker-compose.yml` are provided.
-
 ```bash
 docker compose up --build -d
 ```
-*This will build the image and start the API on port 8000. You can configure the `OCR_API_KEY` in the `docker-compose.yml` file.*
 
-**4. Azure Functions Deployment**
-
-This project is configured to run on Azure Functions via the Python v2 programming model. You can run it locally using the Azure Functions Core Tools:
-
+### 4. Azure Functions Deployment
+This project is configured to run on Azure Functions via the Python v2 programming model. Run locally:
 ```bash
 func start
 ```
-
-Or deploy it directly to Azure:
-
+Deploy directly to Azure:
 ```bash
 func azure functionapp publish <YourFunctionAppName>
 ```
 
 ---
 
-## Usage Examples
+## Usage & Integrations
 
 ### Via REST API
 
 **Health Check**
 ```bash
 curl http://localhost:8000/health
-# Response: {"status": "ok"}
 ```
 
-**OCR File Upload (Image, PDF, or TIFF)**
+**OCR File Upload**
 ```bash
 curl -X POST http://localhost:8000/api/v1/ocr \
   -H "accept: application/json" \
   -H "Content-Type: multipart/form-data" \
   -F "file=@/absolute/path/to/document.pdf"
-# Response: {"text": "Extracted text here..."}
 ```
 
-### Via MCP (LLM Prompts)
+### LLM Client Setup (Claude Desktop)
 
-Once the MCP server is hooked up to an LLM agent, you can prompt the LLM naturally:
+To use this OCR server as a tool in Claude Desktop, add the following to your `claude_desktop_config.json`:
 
-* **Example 1:** "Read the text from the document located at `C:/Users/user/Desktop/scanned.pdf`"
-  * *The LLM will automatically invoke the `extract_text_from_file` tool.*
-* **Example 2:** "I have this base64 string of an image. Can you tell me what it says? `iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ...`"
-  * *The LLM will automatically invoke the `extract_text_from_base64` tool.*
+```json
+{
+  "mcpServers": {
+    "mcp-ocr": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/absolute/path/to/mcp-ocr-api",
+        "mcp-ocr-stdio"
+      ]
+    }
+  }
+}
+```
+
+Once connected, you can prompt the LLM naturally:
+- *"Read the text from the document located at `C:/Users/user/Desktop/scanned.pdf`"*
+- *"I have this base64 string of an image. Can you tell me what it says? `iVBORw0...`"*
 
 ---
 
 ## Project Structure
 
-The codebase is organized using modern Python best practices (`src` layout):
-
 ```text
-mcp-ocr/
-├── pyproject.toml         # Project configuration and dependency management via `uv`
-├── .python-version        # Pinned Python version (3.10)
-├── Dockerfile             # Container definition for production edge deployment
+mcp-ocr-api/
+├── pyproject.toml         # Dependency management via `uv`
+├── Dockerfile             # Container definition for production
 ├── docker-compose.yml     # Compose file for easy orchestration
-├── .env.example           # Example environment variables
+├── function_app.py        # Azure Functions v2 entry point
+├── host.json              # Azure Functions configuration
 ├── src/
 │   └── mcp_ocr/
-│       ├── core/          # Configuration and settings management
 │       ├── api/           # FastAPI application and routing
-│       ├── mcp/           # FastMCP server definition and tool configuration
-│       ├── services/      # Core business logic (RapidOCR integration, PDF parsing)
-│       └── main.py        # Entry points for the CLI scripts
-└── tests/
-    ├── fixtures/          # Reusable test assets (e.g., base64 strings, bytes)
-    ├── integration/       # API endpoint integration testing
-    ├── mcp/               # Testing FastMCP tools directly
-    └── unit/              # Isolated testing of the OCR service
+│       ├── core/          # Configuration and settings management
+│       ├── mcp/           # FastMCP server definition and tools
+│       ├── services/      # Core business logic (RapidOCR integration)
+│       └── main.py        # Entry points for CLI scripts
+└── tests/                 # Unit, Integration, and MCP testing
 ```
 
 ---
 
-## Testing & Quality Assurance
+## Development & Quality Assurance
 
-This project enforces strict code quality and security checks. We use `pytest` for unit/integration testing, `ruff` for fast linting, `pyrefly` (Pyright) for static type checking, and `bandit` for security analysis.
+This project enforces strict code quality and security checks.
 
 **Run the Test Suite**
 ```bash
@@ -181,11 +195,25 @@ uv run pyrefly check
 uv run bandit -c pyproject.toml -r src
 ```
 
----
-
-## CI/CD (GitHub Actions)
-
+### CI/CD (GitHub Actions)
 A fully automated CI/CD pipeline is provided in `.github/workflows/azure-functions-deploy.yml`. On every push to the `main` branch, the pipeline will:
 1. Setup Python and `uv`.
 2. Run code linting (`ruff`), security scans (`bandit`), and unit tests (`pytest`).
-3. Automatically export dependencies and deploy the application to your configured Azure Function App (using the `AZURE_FUNCTIONAPP_PUBLISH_PROFILE` repository secret).
+3. Automatically export dependencies and deploy the application to your configured Azure Function App.
+
+---
+
+## Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Ensure all tests and linters pass (`uv run pytest`, `uv run ruff check .`)
+5. Push to the branch (`git push origin feature/amazing-feature`)
+6. Open a Pull Request
+
+---
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
