@@ -32,6 +32,7 @@ You can easily configure the server using environment variables (managed via `py
 | `OCR_HOST` | `0.0.0.0` | The network interface the API binds to. |
 | `OCR_PORT` | `8000` | The port for the FastAPI server. |
 | `OCR_CORS_ORIGINS`| `["*"]` | Allowed CORS origins for the web API. |
+| `OCR_API_KEY` | `None` | Optional API Key to secure the REST endpoint (passed via `X-API-Key` header). |
 | `OCR_MAX_FILE_SIZE` | `10485760` (10MB) | The maximum allowed upload file size. |
 | `OCR_INTRA_OP_THREADS`| `2` | ONNX runtime intra-op threads. |
 | `OCR_INTER_OP_THREADS`| `1` | ONNX runtime inter-op threads. |
@@ -69,6 +70,15 @@ uv run mcp-ocr-stdio
 ```
 *This starts the FastMCP server, allowing LLMs (like Claude Desktop) to connect directly via standard input/output without exposing a web port.*
 
+**3. Docker Deployment**
+
+A fully optimized `Dockerfile` and `docker-compose.yml` are provided.
+
+```bash
+docker compose up --build -d
+```
+*This will build the image and start the API on port 8000. You can configure the `OCR_API_KEY` in the `docker-compose.yml` file.*
+
 ---
 
 ## Usage Examples
@@ -90,8 +100,6 @@ curl -X POST http://localhost:8000/api/v1/ocr \
 # Response: {"text": "Extracted text here..."}
 ```
 
-*(Note: We also provide a pre-configured `mcp-ocr.void` file in the repository if you prefer to test the REST endpoints using the offline [Voiden](https://voiden.md/) API client.)*
-
 ### Via MCP (LLM Prompts)
 
 Once the MCP server is hooked up to an LLM agent, you can prompt the LLM naturally:
@@ -111,7 +119,9 @@ The codebase is organized using modern Python best practices (`src` layout):
 mcp-ocr/
 ├── pyproject.toml         # Project configuration and dependency management via `uv`
 ├── .python-version        # Pinned Python version (3.10)
-├── mcp-ocr.void           # Offline API testing definitions for Voiden
+├── Dockerfile             # Container definition for production edge deployment
+├── docker-compose.yml     # Compose file for easy orchestration
+├── .env.example           # Example environment variables
 ├── src/
 │   └── mcp_ocr/
 │       ├── core/          # Configuration and settings management
